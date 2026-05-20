@@ -1,7 +1,4 @@
-"""Connector package."""
+from ariadne_doc_assistant.connectors.documentation import MarkdownDirectoryDocumentationConnector
+from ariadne_doc_assistant.connectors.sources import ManualSourceConnector
 
-from ariadne_doc_assistant.connectors.models import ArtifactBundle
-
-__all__ = [
-    "ArtifactBundle",
-]
+__all__ = ["ManualSourceConnector", "MarkdownDirectoryDocumentationConnector"]

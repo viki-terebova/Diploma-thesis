@@ -29,13 +29,13 @@
       <div class="headline">
         <h1>Ariadne</h1>
         <p>
-          Connector-oriented documentation maintenance system for reducing documentation
-          drift. The current implementation accepts local change events, masks sensitive content,
-          and generates reviewable Markdown documentation update proposals.
+          Connector-oriented documentation maintenance service. Run the React frontend
+          on port 5173 to review proposals, browse documentation targets, and apply
+          accepted updates through Ariadne.
         </p>
         <div class="actions">
           <a class="primary" href="/openapi">Open API</a>
-          <a class="secondary" href="/proposals">Recent Proposals</a>
+          <a class="secondary" href="/api/proposals">Proposals API</a>
         </div>
       </div>
     </section>
@@ -43,24 +43,22 @@
       <article class="card">
         <h2>What It Does</h2>
         <p>
-          Ariadne turns a trigger such as a Git diff or webhook payload into a structured
-          proposal with Markdown and JSON output for human review.
+          Ariadne receives source events, finds relevant documentation, creates review
+          proposals, and writes accepted changes through documentation connectors.
         </p>
       </article>
       <article class="card">
-        <h2>Main Routes</h2>
-        <ul>
-          <li><code>POST /trigger</code> for normalized trigger envelopes</li>
-          <li><code>POST /trigger/git</code> for direct Git-based triggering</li>
-          <li><code>POST /patches/{id}/approve</code> for review decisions</li>
-          <li><code>GET /proposals</code> to inspect stored proposals</li>
-        </ul>
+        <h2>API Surface</h2>
+        <p>
+          Domain routes are available under <code>/api</code> for workspaces, projects,
+          documentation targets, source events, proposals, and revisions.
+        </p>
       </article>
       <article class="card">
         <h2>Operating Model</h2>
         <p>
-          The current implementation is local-first and PostgreSQL-backed. External
-          platform connectors are planned extensions of the same architecture.
+          The first demo uses a manual source connector, a Markdown directory target,
+          PostgreSQL persistence, and a deterministic DummyLLM.
         </p>
       </article>
     </section>

@@ -23,3 +23,17 @@ build/
 *.egg-info/
 /diagrams
 .env-template
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/npm-debug.log*
+frontend/yarn-debug.log*
+frontend/yarn-error.log*
+frontend/pnpm-debug.log*
+backend/__pycache__/
+backend/src/**/__pycache__/
+backend/src/**/*.pyc
+backend/alembic/__pycache__/
+backend/alembic/versions/__pycache__/
+backend/tmp_pytest_single*/
+backend/.pytest_cache/

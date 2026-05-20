@@ -1,0 +1,82 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark light;
+  --bg: #120d08;
+  --panel: rgba(26, 18, 12, 0.88);
+  --panel-strong: rgba(35, 24, 16, 0.96);
+  --text: #f2e2b8;
+  --muted: #c6ae7a;
+  --accent: #c79a35;
+  --accent-strong: #e0b44e;
+  --accent-dark: #7b5320;
+  --line: rgba(224, 180, 78, 0.18);
+  --shadow: 0 28px 70px rgba(0, 0, 0, 0.42);
+  --brand-surface: #22170f;
+  --body-background:
+    radial-gradient(circle at top left, rgba(224, 180, 78, 0.18), transparent 24%),
+    radial-gradient(circle at bottom right, rgba(123, 83, 32, 0.22), transparent 28%),
+    linear-gradient(160deg, #140e09 0%, #1a120b 42%, #24180f 100%);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f5ecde;
+    --panel: rgba(255, 249, 239, 0.92);
+    --panel-strong: rgba(251, 242, 226, 0.96);
+    --text: #23180f;
+    --muted: #6e5530;
+    --accent: #b6882f;
+    --accent-strong: #d2a646;
+    --accent-dark: #7b5320;
+    --line: rgba(123, 83, 32, 0.16);
+    --shadow: 0 24px 56px rgba(60, 39, 13, 0.16);
+    --brand-surface: #eedfc8;
+    --body-background:
+      radial-gradient(circle at top left, rgba(210, 166, 70, 0.18), transparent 24%),
+      radial-gradient(circle at bottom right, rgba(146, 104, 47, 0.12), transparent 28%),
+      linear-gradient(160deg, #fbf5ea 0%, #f3e7d2 42%, #efe0c7 100%);
+  }
+}
+
+:root[data-theme="light"] {
+  --bg: #f5ecde;
+  --panel: rgba(255, 249, 239, 0.92);
+  --panel-strong: rgba(251, 242, 226, 0.96);
+  --text: #23180f;
+  --muted: #6e5530;
+  --accent: #b6882f;
+  --accent-strong: #d2a646;
+  --accent-dark: #7b5320;
+  --line: rgba(123, 83, 32, 0.16);
+  --shadow: 0 24px 56px rgba(60, 39, 13, 0.16);
+  --brand-surface: #eedfc8;
+  --body-background:
+    radial-gradient(circle at top left, rgba(210, 166, 70, 0.18), transparent 24%),
+    radial-gradient(circle at bottom right, rgba(146, 104, 47, 0.12), transparent 28%),
+    linear-gradient(160deg, #fbf5ea 0%, #f3e7d2 42%, #efe0c7 100%);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100vh;
+}
+
+body {
+  margin: 0;
+  color: var(--text);
+  background: var(--body-background);
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
