@@ -3,7 +3,6 @@ from __future__ import annotations
 from pathlib import Path
 
 from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -18,19 +17,19 @@ LANDING_PAGE_PATH = Path(__file__).resolve().parent / "templates" / "landing.htm
 
 app = FastAPI(
     title=settings.app_name,
-    summary="Connector-oriented documentation maintenance service",
-    description="Ariadne receives source events, prepares documentation update proposals, and applies accepted changes through documentation connectors.",
+    summary="Minimal Ariadne demo backend",
+    description="Small local workflow for creating, reviewing, and applying documentation update proposals.",
     version="0.1.0",
+    openapi_tags=[
+        {"name": "Workspace", "description": "Demo workspace and project context."},
+        {"name": "Documentation", "description": "Local Markdown documentation target and document browsing."},
+        {"name": "Source events", "description": "Manual source changes and processing into proposals."},
+        {"name": "Proposals", "description": "Review and accept/reject generated documentation proposals."},
+        {"name": "Revisions", "description": "Snapshots recorded after accepted documentation changes."},
+    ],
     docs_url="/openapi",
     redoc_url=None,
     openapi_url="/openapi.json",
-)
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
 )
 app.include_router(api_router)
 

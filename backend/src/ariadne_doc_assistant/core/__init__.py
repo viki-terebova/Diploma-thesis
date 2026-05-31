@@ -1,3 +1,3 @@
-from ariadne_doc_assistant.core.service import AriadneService
+from ariadne_doc_assistant.core.workflow import DemoWorkflow
 
-__all__ = ["AriadneService"]
+__all__ = ["DemoWorkflow"]

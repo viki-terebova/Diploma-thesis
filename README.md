@@ -1,120 +1,124 @@
 # Ariadne
 
-Ariadne is a standalone service for guided maintenance of technical documentation after changes in a software project.
+Ariadne is a connector-oriented system for guided maintenance of technical documentation after software changes.
 
-The current implementation is a compact demo slice:
+This repository currently contains a deliberately small local demo. The goal is not to implement the full final system yet, but to show the core idea end to end:
 
-- FastAPI backend
-- PostgreSQL persistence through SQLAlchemy and Alembic
-- React TypeScript frontend
-- Tailwind and shadcn-style UI components
-- workspace-based roles
-- manual source events
-- Markdown directory documentation connector
-- deterministic `DummyLLM`
-- proposal review with accept/reject
-- document revision snapshots for accepted proposals and manual edits
+1. A source event describes a software change.
+2. Ariadne creates a documentation update proposal.
+3. A reviewer accepts or rejects the proposal.
+4. If accepted, Ariadne writes the proposed change to a local Markdown document.
+5. Ariadne stores a simple document revision record.
 
-External connectors such as GitHub, GitLab, Confluence, Jira, Notion, and real LLM providers are planned extensions. They are not implemented in this demo pass.
+## Current Scope
 
-## Repository Structure
+Implemented:
 
-```text
-backend/
-  src/ariadne_doc_assistant/
-    api/          FastAPI API routes
-    connectors/   manual source and Markdown documentation connectors
-    core/         proposal processing service
-    llm/          deterministic DummyLLM
-    storage/      SQLAlchemy base, session, ORM models
-    templates/    backend landing fallback
-    static/       original Ariadne CSS palette
-  alembic/        database migration
+- FastAPI backend.
+- PostgreSQL persistence through SQLAlchemy and Alembic.
+- Minimal database model:
+  - workspace
+  - project
+  - documentation target
+  - source event
+  - proposal
+  - document revision
+- One local Markdown documentation connector.
+- One simple deterministic workflow using `sample_docs/`.
+- Small API surface for the demo workflow.
+- Existing landing page and OpenAPI docs.
 
-frontend/
-  src/
-    components/ui/ shadcn-style primitives
-    api.ts         API client
-    App.tsx        Ariadne application screens
+Not implemented yet:
 
-sample_docs/      local Markdown documentation target for the demo
-assets/           Ariadne logo assets
+- React frontend.
+- shadcn/ui.
+- Production authentication and permissions.
+- Real GitHub/GitLab/Confluence integrations.
+- Real OpenAI integration.
+- Advanced search, embeddings, background jobs, or proposal staleness detection.
+
+## Run Locally
+
+From the repository root in PowerShell:
+
+```powershell
+docker compose up postgres -d
+cd backend
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -e ".[dev]"
+python -m alembic upgrade head
+python -m uvicorn ariadne_doc_assistant.main:app --reload --port 8000
 ```
 
-## Backend Setup
-
-From the repository root:
+From Git Bash or a Unix shell:
 
 ```bash
 docker compose up postgres -d
 cd backend
 python -m venv .venv
-./.venv/Scripts/python.exe -m pip install --upgrade pip
-./.venv/Scripts/python.exe -m pip install -e .[dev]
-./.venv/Scripts/alembic.exe upgrade head
-./.venv/Scripts/uvicorn.exe ariadne_doc_assistant.main:app --reload --port 8000
+source .venv/Scripts/activate
+python -m pip install --upgrade pip
+python -m pip install -e .[dev]
+python -m alembic upgrade head
+python -m uvicorn ariadne_doc_assistant.main:app --reload --port 8000
 ```
 
-OpenAPI is available at:
+Open:
 
-```text
-http://localhost:8000/openapi
-```
+- landing page: `http://localhost:8000/`
+- OpenAPI docs: `http://localhost:8000/openapi`
 
-The API is served under:
+## Demo API Flow
 
-```text
-http://localhost:8000/api
-```
-
-## Frontend Setup
-
-From the repository root:
+Seed the demo workspace/project/documentation target:
 
 ```bash
-cd frontend
-npm install
-npm run dev
+curl -X POST http://localhost:8000/demo/seed
 ```
 
-The React app is available at:
+Create a source event:
 
-```text
-http://localhost:5173/
+```bash
+curl -X POST http://localhost:8000/source-events \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": "API configuration changed",
+    "summary": "The timeout configuration behavior changed and the API documentation should mention it."
+  }'
 ```
 
-The Vite dev server proxies `/api` and `/assets` to the FastAPI backend on port `8000`.
+Process the source event using the returned event id:
 
-## Demo Flow
+```bash
+curl -X POST http://localhost:8000/source-events/<source-event-id>/process
+```
 
-1. Start PostgreSQL and the FastAPI backend.
-2. Run the frontend dev server.
-3. Open the Dashboard.
-4. Create a manual source event.
-5. Ariadne processes the event and creates a `ready_for_review` proposal.
-6. Open the proposal detail.
-7. Accept or reject the candidate documentation update.
-8. If accepted, Ariadne writes the candidate content to `sample_docs/api.md` through the Markdown documentation connector.
-9. Open Documentation to view or manually edit the Markdown document.
-10. Revisions appear in the document history.
+Inspect proposals:
 
-The backend seeds a demo user, workspace, project, manual source connection, Markdown documentation target, and workflow definition when API endpoints are first used.
+```bash
+curl http://localhost:8000/proposals
+```
 
-## Configuration
+Accept a proposal:
 
-Use `.env-template` as the local configuration template. Important variables:
+```bash
+curl -X POST http://localhost:8000/proposals/<proposal-id>/accept
+```
 
-- `APP_HOST`
-- `APP_PORT`
-- `APP_LOG_LEVEL`
-- `POSTGRES_DATABASE_URL`
-- `APP_OUTPUT_DIR`
-- `APP_LLM_PROVIDER`
+The accepted content is written to `sample_docs/api.md`, and a revision is available at:
 
-`APP_LLM_PROVIDER=dummy` is the current supported local behavior.
+```bash
+curl http://localhost:8000/document-revisions
+```
 
-## Scope Notes
+Rejecting a proposal does not change the Markdown document:
 
-This implementation intentionally does not include production authentication, advanced permission management, vector search, real webhooks, real OpenAI integration, or complex proposal staleness detection.
+```bash
+curl -X POST http://localhost:8000/proposals/<proposal-id>/reject
+```
 
-Tests were intentionally left unchanged in this pass.
+## Notes
+
+This is intentionally the smallest useful version of Ariadne. It keeps the architecture understandable and leaves room for later connector, frontend, and permission work without making the presentation demo heavier than necessary.

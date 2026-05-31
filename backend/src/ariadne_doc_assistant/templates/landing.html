@@ -29,13 +29,12 @@
       <div class="headline">
         <h1>Ariadne</h1>
         <p>
-          Connector-oriented documentation maintenance service. Run the React frontend
-          on port 5173 to review proposals, browse documentation targets, and apply
-          accepted updates through Ariadne.
+          Minimal local demo of a documentation maintenance workflow: create a source
+          event, generate a documentation proposal, review it, and apply it to local
+          Markdown docs.
         </p>
         <div class="actions">
           <a class="primary" href="/openapi">Open API</a>
-          <a class="secondary" href="/api/proposals">Proposals API</a>
         </div>
       </div>
     </section>
@@ -43,22 +42,22 @@
       <article class="card">
         <h2>What It Does</h2>
         <p>
-          Ariadne receives source events, finds relevant documentation, creates review
-          proposals, and writes accepted changes through documentation connectors.
+          Ariadne demonstrates the core idea with a local Markdown target in
+          <code>sample_docs</code> and a deterministic proposal workflow.
         </p>
       </article>
       <article class="card">
         <h2>API Surface</h2>
         <p>
-          Domain routes are available under <code>/api</code> for workspaces, projects,
-          documentation targets, source events, proposals, and revisions.
+          Use <code>/source-events</code>, <code>/proposals</code>, and
+          <code>/document-revisions</code> to walk through the demo.
         </p>
       </article>
       <article class="card">
         <h2>Operating Model</h2>
         <p>
-          The first demo uses a manual source connector, a Markdown directory target,
-          PostgreSQL persistence, and a deterministic DummyLLM.
+          The implementation stays intentionally small: PostgreSQL tables, FastAPI
+          routes, one local Markdown connector, and no frontend framework.
         </p>
       </article>
     </section>
