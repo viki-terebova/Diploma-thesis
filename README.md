@@ -39,21 +39,6 @@ Not implemented yet:
 
 ## Run Locally
 
-From the repository root in PowerShell:
-
-```powershell
-docker compose up postgres -d
-cd backend
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-python -m pip install -e ".[dev]"
-python -m alembic upgrade head
-python -m uvicorn ariadne_doc_assistant.main:app --reload --port 8000
-```
-
-From Git Bash or a Unix shell:
-
 ```bash
 docker compose up postgres -d
 cd backend
