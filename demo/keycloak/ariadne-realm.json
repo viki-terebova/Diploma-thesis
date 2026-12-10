@@ -1,0 +1,95 @@
+{
+  "realm": "ariadne",
+  "displayName": "Ariadne demo",
+  "enabled": true,
+  "registrationAllowed": false,
+  "resetPasswordAllowed": false,
+  "roles": {
+    "realm": [
+      { "name": "ariadne-admin", "description": "Administrator of Ariadne" }
+    ]
+  },
+  "groups": [
+    { "name": "team-docs" },
+    { "name": "team-a" }
+  ],
+  "clients": [
+    {
+      "clientId": "ariadne",
+      "name": "Ariadne",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${ARIADNE_OIDC_CLIENT_SECRET}",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": ["http://localhost:8000/auth/callback"],
+      "webOrigins": [],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:8000/"
+      },
+      "protocolMappers": [
+        {
+          "name": "teams",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-group-membership-mapper",
+          "consentRequired": false,
+          "config": {
+            "claim.name": "groups",
+            "full.path": "true",
+            "id.token.claim": "true",
+            "access.token.claim": "false",
+            "userinfo.token.claim": "false",
+            "introspection.token.claim": "false"
+          }
+        },
+        {
+          "name": "roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "claim.name": "roles",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "id.token.claim": "true",
+            "access.token.claim": "false",
+            "userinfo.token.claim": "false",
+            "introspection.token.claim": "false"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "eva",
+      "firstName": "Eva",
+      "lastName": "Demo",
+      "email": "eva@example.org",
+      "emailVerified": true,
+      "enabled": true,
+      "credentials": [
+        { "type": "password", "value": "${ARIADNE_DEMO_USER_PASSWORD}", "temporary": false }
+      ],
+      "groups": ["/team-docs", "/team-a"]
+    },
+    {
+      "username": "adam",
+      "firstName": "Adam",
+      "lastName": "Demo",
+      "email": "adam@example.org",
+      "emailVerified": true,
+      "enabled": true,
+      "credentials": [
+        { "type": "password", "value": "${ARIADNE_DEMO_USER_PASSWORD}", "temporary": false }
+      ],
+      "groups": ["/team-docs"],
+      "realmRoles": ["default-roles-ariadne", "ariadne-admin"]
+    }
+  ]
+}

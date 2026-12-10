@@ -1,36 +1,108 @@
+# Ariadne core on one computer.
+#
+# The backend is published only on 127.0.0.1; the database is not published at all.
+
+x-ariadne: &ariadne
+  build:
+    context: .
+    dockerfile: backend/Dockerfile
+  image: ariadne:local
+  environment: &ariadne-environment
+    ARIADNE_DATABASE_HOST: db
+    ARIADNE_DATABASE_PORT: "5432"
+    ARIADNE_DATABASE_NAME: ariadne
+    ARIADNE_DATABASE_USER: ariadne
+    ARIADNE_DATABASE_PASSWORD: ${ARIADNE_DATABASE_PASSWORD:?set ARIADNE_DATABASE_PASSWORD in .env}
+    ARIADNE_CONFIG: /config/ariadne.yaml
+  volumes:
+    - ${ARIADNE_CONFIG_FILE:-./demo/ariadne.yaml}:/config/ariadne.yaml:ro
+  depends_on:
+    db:
+      condition: service_healthy
+  restart: unless-stopped
+
 services:
-  postgres:
-    image: postgres:16
-    container_name: ariadne-postgres
+  db:
+    image: postgres:16-alpine
     environment:
-      POSTGRES_DB: ariadne_db
-      POSTGRES_USER: ariadne_user
-      POSTGRES_PASSWORD: ariadne_db_password
+      POSTGRES_DB: ariadne
+      POSTGRES_USER: ariadne
+      POSTGRES_PASSWORD: ${ARIADNE_DATABASE_PASSWORD:?set ARIADNE_DATABASE_PASSWORD in .env}
     ports:
-      - "5433:5432"
+      - "127.0.0.1:${ARIADNE_DATABASE_HOST_PORT:-55432}:5432"   # only this computer; the tests use their own database ariadne_test
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - ariadne_database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ariadne -d ariadne"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
     restart: unless-stopped
 
-  ariadne:
-    build:
-      context: .
-      dockerfile: backend/Dockerfile
-    container_name: ariadne
-    working_dir: /workspace/backend
-    command: sh -c "alembic upgrade head && uvicorn ariadne_doc_assistant.main:app --host 0.0.0.0 --port 8000"
-    ports:
-      - "8000:8000"
+  migrate:
+    <<: *ariadne
+    command: ["migrate"]
+    restart: "no"
+
+  backend:
+    <<: *ariadne
+    command: ["serve", "--host", "0.0.0.0", "--port", "8000"]  # inside the container; published below
     environment:
-      PYTHONPATH: /workspace/backend/src
-      POSTGRES_DATABASE_URL: postgresql+psycopg://ariadne_user:ariadne_db_password@postgres:5432/ariadne_db
-      APP_OUTPUT_DIR: /workspace/output/proposals
-      APP_LOG_LEVEL: INFO
-    volumes:
-      - ./:/workspace
+      <<: *ariadne-environment
+      ARIADNE_OIDC_CLIENT_SECRET: ${ARIADNE_OIDC_CLIENT_SECRET:?set ARIADNE_OIDC_CLIENT_SECRET in .env}   # sign-in of the demo
+    ports:
+      - "127.0.0.1:8000:8000"
     depends_on:
-      - postgres
+      migrate:
+        condition: service_completed_successfully
+    # No access to the clone storage or to Git.
+
+  worker:
+    <<: *ariadne
+    command: ["work"]
+    environment:
+      <<: *ariadne-environment
+      ARIADNE_MODEL_BASE_URL: ${ARIADNE_MODEL_BASE_URL:-}           # the models of the configuration
+      ARIADNE_MODEL_API_KEY: ${ARIADNE_MODEL_API_KEY:-}
+      ARIADNE_OPENROUTER_BASE_URL: ${ARIADNE_OPENROUTER_BASE_URL:-https://openrouter.ai/api/v1}
+      ARIADNE_OPENROUTER_API_KEY: ${ARIADNE_OPENROUTER_API_KEY:-}
+      ARIADNE_FAKE_MODEL_BASE_URL: http://fake-model:8080/v1   # the fake model of the demo
+    volumes:
+      - ${ARIADNE_CONFIG_FILE:-./demo/ariadne.yaml}:/config/ariadne.yaml:ro
+      - ariadne_clones:/var/lib/ariadne/clones          # readable only by the worker's user
+      - ${ARIADNE_DEMO_REPOS:-./demo/repos}:/demo/repos   # writable: step 10 pushes into customer-docs
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  keycloak:
+    # The identity provider of the demo: realm, client, teams and invented users from demo/keycloak.
+    image: quay.io/keycloak/keycloak:26.8.2
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_HOSTNAME: http://keycloak.localhost:8180           # the issuer address for the browser and the backend
+      KC_HTTP_PORT: "8180"
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${ARIADNE_KEYCLOAK_ADMIN_PASSWORD:?set ARIADNE_KEYCLOAK_ADMIN_PASSWORD in .env}
+      ARIADNE_OIDC_CLIENT_SECRET: ${ARIADNE_OIDC_CLIENT_SECRET:?set ARIADNE_OIDC_CLIENT_SECRET in .env}
+      ARIADNE_DEMO_USER_PASSWORD: ${ARIADNE_DEMO_USER_PASSWORD:?set ARIADNE_DEMO_USER_PASSWORD in .env}
+    volumes:
+      - ./demo/keycloak:/opt/keycloak/data/import:ro
+    ports:
+      - "127.0.0.1:8180:8180"
+    networks:
+      default:
+        aliases: [keycloak.localhost]                       # the backend reaches the issuer at the same address
+    restart: unless-stopped
+
+  fake-model:
+    # Demo without a model server: only with `--profile fake-model`; not published, only the worker reaches it.
+    image: ariadne:local
+    entrypoint: ["python", "-m", "ariadne_doc_assistant.devtools.fake_model"]
+    command: ["--port", "8080"]
+    profiles: ["fake-model"]
     restart: unless-stopped
 
 volumes:
-  postgres_data:
+  ariadne_database:
+  ariadne_clones:

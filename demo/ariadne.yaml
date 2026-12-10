@@ -1,0 +1,48 @@
+# Configuration of the local demo. Invented example.
+clones_dir: /var/lib/ariadne/clones
+
+sources:
+  - name: payment-config
+    url: /demo/repos/payment-config      # created by `python demo/demo.py init`
+    branch: main
+    watched_files: [config/*.yaml, src/**/*.py]
+
+documentation_targets:
+  - name: customer-docs
+    url: /demo/repos/customer-docs       # created by `python demo/demo.py init`
+    branch: main
+
+default_team: team-docs
+
+sign_in:                                 # Keycloak of the demo, realm demo/keycloak/ariadne-realm.json
+  issuer: http://keycloak.localhost:8180/realms/ariadne   # *.localhost is this computer; in Docker, an alias of keycloak
+  client_id: ariadne
+  client_secret_env: ARIADNE_OIDC_CLIENT_SECRET
+  redirect_uri: http://localhost:8000/auth/callback
+
+models:                                  # the allowed models of the demo
+  # A model server in the local network, e.g. LM Studio.
+  - name: qwen/qwen3.8-27b
+    base_url_env: ARIADNE_MODEL_BASE_URL
+    api_key_env: ARIADNE_MODEL_API_KEY
+    location: local
+    timeout_seconds: 900                 # the local model needed more than 5 minutes for step 6
+  - name: qwen3.8-flash-next
+    base_url_env: ARIADNE_MODEL_BASE_URL
+    api_key_env: ARIADNE_MODEL_API_KEY
+    location: local
+    timeout_seconds: 900
+    default_for: [select_sections, generate]   # the model the demo uses; move this line to switch
+  # OpenRouter (https://openrouter.ai): a free model that supports structured outputs, see demo/README.md.
+  # The demo data are invented, so they may go to an outside provider; real documentation may not.
+  - name: inclusionai/ling-3.2-flash:free
+    base_url_env: ARIADNE_OPENROUTER_BASE_URL
+    api_key_env: ARIADNE_OPENROUTER_API_KEY
+    location: external
+    price_input_per_million_tokens: 0    # the free variant (":free")
+    price_output_per_million_tokens: 0
+    timeout_seconds: 600
+  # The fake model, without a model server: `docker compose --profile fake-model up -d`.
+  - name: demo-fake
+    base_url_env: ARIADNE_FAKE_MODEL_BASE_URL
+    location: local

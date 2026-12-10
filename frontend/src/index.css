@@ -1,0 +1,134 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+    --font-heading: var(--font-sans);
+    --font-sans: 'Geist Variable', sans-serif;
+    --color-sidebar-ring: var(--sidebar-ring);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar: var(--sidebar);
+    --color-chart-5: var(--chart-5);
+    --color-chart-4: var(--chart-4);
+    --color-chart-3: var(--chart-3);
+    --color-chart-2: var(--chart-2);
+    --color-chart-1: var(--chart-1);
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --color-gold: var(--gold);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* Ariadne colors: neutral warm surfaces; gold only where it means something. */
+:root {
+    --background: #f8f6f2;
+    --foreground: #1f1912;
+    --card: #ffffff;
+    --card-foreground: #1f1912;
+    --popover: #ffffff;
+    --popover-foreground: #1f1912;
+    --primary: #7b5320;
+    --primary-foreground: #fbf5ea;
+    --secondary: #f2eee7;
+    --secondary-foreground: #1f1912;
+    --muted: #f2eee7;
+    --muted-foreground: #6f665a;
+    --accent: #f3efe8;
+    --accent-foreground: #1f1912;
+    --destructive: oklch(0.577 0.245 27.325);
+    --border: #e6e0d6;
+    --input: #ddd5c8;
+    --ring: #b6882f;
+    --gold: #b6882f;
+    --chart-1: #d2a646;
+    --chart-2: #b6882f;
+    --chart-3: #92682f;
+    --chart-4: #7b5320;
+    --chart-5: #4a3216;
+    --radius: 0.75rem;
+    --sidebar: #f2eee7;
+    --sidebar-foreground: #1f1912;
+    --sidebar-primary: #7b5320;
+    --sidebar-primary-foreground: #fbf5ea;
+    --sidebar-accent: rgb(182 136 47 / 0.12);
+    --sidebar-accent-foreground: #7b5320;
+    --sidebar-border: #e6e0d6;
+    --sidebar-ring: #b6882f;
+}
+
+.dark {
+    --background: #0e0c0a;
+    --foreground: #ece4d4;
+    --card: #171411;
+    --card-foreground: #ece4d4;
+    --popover: #1c1814;
+    --popover-foreground: #ece4d4;
+    --primary: #e0b44e;
+    --primary-foreground: #120d08;
+    --secondary: #201c17;
+    --secondary-foreground: #ece4d4;
+    --muted: #1c1814;
+    --muted-foreground: #9c9283;
+    --accent: rgb(242 226 184 / 0.05);
+    --accent-foreground: #ece4d4;
+    --destructive: oklch(0.704 0.191 22.216);
+    --border: rgb(242 226 184 / 0.09);
+    --input: rgb(242 226 184 / 0.14);
+    --ring: #c79a35;
+    --gold: #e0b44e;
+    --chart-1: #e0b44e;
+    --chart-2: #c79a35;
+    --chart-3: #a07a2c;
+    --chart-4: #7b5320;
+    --chart-5: #4a3216;
+    --sidebar: #12100d;
+    --sidebar-foreground: #ece4d4;
+    --sidebar-primary: #e0b44e;
+    --sidebar-primary-foreground: #120d08;
+    --sidebar-accent: rgb(224 180 78 / 0.10);
+    --sidebar-accent-foreground: #e0b44e;
+    --sidebar-border: rgb(242 226 184 / 0.09);
+    --sidebar-ring: #c79a35;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    }
+  body {
+    @apply min-h-screen bg-background text-foreground;
+    }
+  html {
+    @apply font-sans;
+    }
+}

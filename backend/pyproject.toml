@@ -5,9 +5,8 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "ariadne-doc-assistant"
 version = "0.1.0"
-description = "Backend scaffold for the Ariadne documentation assistant"
-readme = { text = "## Ariadne Backend\n\nBackend scaffold for Ariadne, the artifact-connected documentation assistant.", content-type = "text/markdown" }
-requires-python = ">=3.11"
+description = "Ariadne: maintaining technical documentation after configuration changes"
+requires-python = ">=3.14"
 license = { text = "MIT" }
 authors = [{ name = "Diploma Thesis Project" }]
 dependencies = [
@@ -18,23 +17,31 @@ dependencies = [
   "sqlalchemy>=2.0,<3.0",
   "alembic>=1.13,<2.0",
   "psycopg[binary]>=3.2,<4.0",
+  "ruamel.yaml>=0.18,<0.19",
+  "detect-secrets>=1.5,<2",
+  "markdown-it-py>=4,<5",
+  "httpx>=0.27,<1.0",
+  "pyjwt[crypto]>=2.10,<3",
 ]
 
 [project.optional-dependencies]
 dev = [
-  "httpx>=0.27,<1.0",
   "pytest>=8.2,<9.0",
+  "playwright>=1.49,<2.0",
 ]
-
-[project.scripts]
-ariadne-doc = "ariadne_doc_assistant.main:main"
 
 [tool.setuptools]
 package-dir = { "" = "src" }
 
+[project.scripts]
+ariadne = "ariadne_doc_assistant.cli:run"
+
 [tool.setuptools.packages.find]
 where = ["src"]
 include = ["ariadne_doc_assistant*"]
+
+[tool.setuptools.package-data]
+ariadne_doc_assistant = ["migrations/script.py.mako", "guidelines/*", "prompts/*", "frontend/**/*"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]

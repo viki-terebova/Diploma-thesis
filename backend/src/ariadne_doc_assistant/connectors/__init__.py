@@ -1,3 +1,3 @@
-from ariadne_doc_assistant.connectors.documentation import LocalMarkdownConnector
+from ariadne_doc_assistant.connectors.interfaces import DocumentationConnector, Relation, SourceConnector, TargetMoved
 
-__all__ = ["LocalMarkdownConnector"]
+__all__ = ["DocumentationConnector", "Relation", "SourceConnector", "TargetMoved"]
